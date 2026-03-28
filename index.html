@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+html { width: 100%; overflow-x: hidden; }
+body { font-family: 'Apple SD Gothic Neo', -apple-system, sans-serif; background: #FFF8F0; min-height: 100vh; width: 100%; -webkit-tap-highlight-color: transparent; }
+.container { max-width: 480px; margin: 0 auto; padding: 20px; }
+.page { display: none; animation: fadeIn 0.4s; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 인트로 */
+.intro { text-align: center; padding: 60px 20px; }
+.intro h1 { font-size: 28px; margin-bottom: 16px; }
+.intro .emoji-big { font-size: 80px; margin-bottom: 20px; }
+.intro p { font-size: 16px; color: #666; line-height: 1.6; margin-bottom: 8px; }
+.intro .highlight { color: #FF6B35; font-weight: bold; }
+
+/* 질문 */
+.question-page { padding: 20px 0; }
+.progress { background: #eee; border-radius: 10px; height: 8px; margin-bottom: 24px; }
+.progress-bar { background: linear-gradient(90deg, #FF6B35, #FF8F5E); height: 100%; border-radius: 10px; transition: width 0.3s; }
+.q-number { font-size: 14px; color: #FF6B35; font-weight: bold; margin-bottom: 8px; }
+.q-title { font-size: 20px; font-weight: bold; margin-bottom: 20px; line-height: 1.4; }
+.option { background: white; border: 2px solid #eee; border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; font-size: 15px; line-height: 1.4; }
+.option:hover { border-color: #FF6B35; background: #FFF5F0; }
+.option.selected { border-color: #FF6B35; background: #FFF5F0; }
+.option .label { font-weight: bold; color: #FF6B35; margin-right: 6px; }
+
+/* 버튼 */
+.btn { display: block; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 16px; transition: all 0.2s; }
+.btn-primary { background: #FF6B35; color: white; }
+.btn-primary:hover { background: #E55A2B; }
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+.btn-outline { background: white; color: #FF6B35; border: 2px solid #FF6B35; margin-top: 10px; }
+.btn-outline:hover { background: #FFF5F0; }
+
+/* 결과 */
+.result-page { text-align: center; padding: 20px 0; }
+.result-level { font-size: 60px; margin-bottom: 8px; }
+.result-title { font-size: 24px; font-weight: bold; margin-bottom: 4px; }
+.result-subtitle { font-size: 16px; color: #888; margin-bottom: 20px; }
+.result-card { background: white; border-radius: 16px; padding: 24px; text-align: left; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.result-card h3 { font-size: 16px; margin-bottom: 12px; }
+.result-card .symptom { color: #555; font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
+.result-card .feeling { color: #888; font-size: 14px; margin-bottom: 12px; font-style: italic; }
+.result-card .prescription { background: #FFF5F0; border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.6; color: #333; }
+.result-card .prescription .tag { display: inline-block; background: #FF6B35; color: white; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; font-weight: bold; }
+.score-badge { display: inline-block; background: #FF6B35; color: white; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-bottom: 16px; }
+
+/* 혜택 */
+.benefit-page { padding: 20px 0; }
+.benefit-card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.benefit-card h3 { font-size: 16px; margin-bottom: 8px; color: #FF6B35; }
+.benefit-card p { font-size: 14px; color: #555; line-height: 1.6; }
+.benefit-btn { display: block; width: 100%; padding: 14px; background: white; border: 2px solid #eee; border-radius: 12px; font-size: 15px; cursor: pointer; margin-bottom: 10px; transition: all 0.2s; text-align: left; }
+.benefit-btn:hover { border-color: #FF6B35; background: #FFF5F0; }
+.benefit-btn.selected { border-color: #FF6B35; background: #FFF5F0; }
+.benefit-btn .icon { margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 인트로 -->
+<div class="page active" id="intro">
+  <div class="intro">
+    <div class="emoji-big">🐾</div>
+    <h1>우리 집 고양이<br>훼방 레벨 테스트</h1>
+    <p>단 1분!</p>
+    <p>우리 집 고양이의 방해력은 몇 점일까요?</p>
+    <br>
+    <p class="highlight">테스트 완료 시<br>현장 할인 + 굿즈 혜택까지!</p>
+    <button class="btn btn-primary" onclick="startQuiz()" style="margin-top:32px;">지금 바로 시작하기 👇</button>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div class="page" id="q1">
+  <div class="question-page">
+    <div class="progress"><div class="progress-bar" style="width:20%"></div></div>
+    <div class="q-number">Q1 / 5</div>
+    <div class="q-title">작업 시작! 우리 고양이의 첫 행보는?</div>
+    <div class="option" onclick="select(1,1,this)"><span class="label">(1)</span> 츤데레형: 멀찍이 앉아 구경만 함</div>
+    <div class="option" onclick="select(1,2,this)"><span class="label">(2)</span> 검수원형: 냄새 맡고 손 툭툭</div>
+    <div class="option" onclick="select(1,3,this)"><span class="label">(3)</span> 프로참석러: 책상 중앙 차지</div>
+    <div class="option" onclick="select(1,4,this)"><span class="label">(4)</span> 무단횡단형: 키보드 밟고 지나감</div>
+    <div class="option" onclick="select(1,5,this)"><span class="label">(5)</span> 철벽방어형: 몸으로 키보드 점령</div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="page" id="q2">
+  <div class="question-page">
+    <div class="progress"><div class="progress-bar" style="width:40%"></div></div>
+    <div class="q-number">Q2 / 5</div>
+    <div class="q-title">작업 중 냥이가 쓰는 방해 기술은?</div>
+    <div class="option" onclick="select(2,1,this)"><span class="label">(1)</span> 무관심형: 방해 없음</div>
+    <div class="option" onclick="select(2,2,this)"><span class="label">(2)</span> 솜방망이형: 툭툭 치기</div>
+    <div class="option" onclick="select(2,3,this)"><span class="label">(3)</span> 알박기형: 손목 위 점령</div>
+    <div class="option" onclick="select(2,4,this)"><span class="label">(4)</span> 외계어 전송형: 오타 생성</div>
+    <div class="option" onclick="select(2,5,this)"><span class="label">(5)</span> 파괴왕형: 물건 밀기 + 울기</div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="page" id="q3">
+  <div class="question-page">
+    <div class="progress"><div class="progress-bar" style="width:60%"></div></div>
+    <div class="q-number">Q3 / 5</div>
+    <div class="q-title">훼방으로 발생한 실제 사건은?</div>
+    <div class="option" onclick="select(3,1,this)"><span class="label">(1)</span> 평화주의자: 사고 없음</div>
+    <div class="option" onclick="select(3,2,this)"><span class="label">(2)</span> 탈출사건: 키캡/오타</div>
+    <div class="option" onclick="select(3,3,this)"><span class="label">(3)</span> 보안관형: 잠금/파일 꼬임</div>
+    <div class="option" onclick="select(3,4,this)"><span class="label">(4)</span> 치과진료형: 모니터 씹힘</div>
+    <div class="option" onclick="select(3,5,this)"><span class="label">(5)</span> 서비스센터형: 수리 경험 있음</div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="page" id="q4">
+  <div class="question-page">
+    <div class="progress"><div class="progress-bar" style="width:80%"></div></div>
+    <div class="q-number">Q4 / 5</div>
+    <div class="q-title">지금 집사의 심적 고통은?</div>
+    <div class="option" onclick="select(4,1,this)"><span class="label">(1)</span> 힐링</div>
+    <div class="option" onclick="select(4,2,this)"><span class="label">(2)</span> 살짝 귀찮음</div>
+    <div class="option" onclick="select(4,3,this)"><span class="label">(3)</span> 뒷목 주의</div>
+    <div class="option" onclick="select(4,4,this)"><span class="label">(4)</span> 마감 스트레스</div>
+    <div class="option" onclick="select(4,5,this)"><span class="label">(5)</span> 해탈 (바닥에서 일함)</div>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="page" id="q5">
+  <div class="question-page">
+    <div class="progress"><div class="progress-bar" style="width:100%"></div></div>
+    <div class="q-number">Q5 / 5</div>
+    <div class="q-title">냥이의 최종 점령지는?</div>
+    <div class="option" onclick="select(5,1,this)"><span class="label">(1)</span> 주변 관전석</div>
+    <div class="option" onclick="select(5,2,this)"><span class="label">(2)</span> 손/마우스</div>
+    <div class="option" onclick="select(5,3,this)"><span class="label">(3)</span> 책상 주변</div>
+    <div class="option" onclick="select(5,4,this)"><span class="label">(4)</span> 키보드+화면</div>
+    <div class="option" onclick="select(5,5,this)"><span class="label">(5)</span> 책상 전체 점령</div>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="page" id="result">
+  <div class="result-page">
+    <div class="score-badge" id="scoreBadge"></div>
+    <div class="result-level" id="resultEmoji"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-subtitle" id="resultQuote"></div>
+    <div class="result-card">
+      <h3>😸 증상</h3>
+      <div class="symptom" id="resultSymptom"></div>
+      <h3>😿 집사 마음</h3>
+      <div class="feeling" id="resultFeeling"></div>
+      <h3>💊 처방전</h3>
+      <div class="prescription">
+        <span class="tag" id="resultTag"></span>
+        <div id="resultPrescription"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showBenefit()">🎁 혜택 확인하기</button>
+  </div>
+</div>
+
+<!-- 혜택 -->
+<div class="page" id="benefit">
+  <div class="benefit-page">
+    <h2 style="text-align:center; margin-bottom:8px;">🎁 테스트 완료!</h2>
+    <p style="text-align:center; color:#666; margin-bottom:24px;">집사님, 고생 많으셨습니다!<br>훼방냥이로부터 평화를 되찾으세요.</p>
+
+    <div class="benefit-card">
+      <h3>[EVENT 01] 현장 방문 혜택</h3>
+      <p>키캡 키링 증정 & 5,000원 현장 할인 쿠폰 발급 완료!</p>
+      <p style="margin-top:8px;">🎫 이 화면을 캡처하거나 직원에게 직접 보여주세요.<br>(섬냥이제작소 부스에서 즉시 사용 가능)</p>
+    </div>
+
+    <div class="benefit-card">
+      <h3>[EVENT 02] 지금 바로 평화 찾기</h3>
+      <p>집에서 편하게 보호막을 설치하고 싶다면?</p>
+      <p style="margin-top:8px;"><a href="https://litt.ly/mimoomi" target="_blank" style="color:#FF6B35; font-weight:bold;">🔗 섬냥이제작소 키보드 가드 구매하기</a></p>
+      <p style="font-size:13px; color:#888;">고양이 무게도 견디는 튼튼함, 투명해서 작업 효율 UP!</p>
+    </div>
+
+    <p style="font-size:14px; color:#555; margin:20px 0 12px; font-weight:bold;">원하시는 혜택을 선택해주세요 👇</p>
+    <div class="benefit-btn" onclick="selectBenefit(this, '키캡 키링 선착순 선물 받기')"><span class="icon">🎁</span> 키캡 키링 선착순 선물 받기</div>
+    <div class="benefit-btn" onclick="selectBenefit(this, '지금 체험하러 갈게요')"><span class="icon">👀</span> 지금 체험하러 갈게요</div>
+    <div class="benefit-btn" onclick="selectBenefit(this, '할인 받고 구매할게요')"><span class="icon">💰</span> 할인 받고 구매할게요</div>
+    <div class="benefit-btn" onclick="selectBenefit(this, '쿠폰 받고 나중에 구매')"><span class="icon">🎫</span> 쿠폰 받고 나중에 구매</div>
+    <div class="benefit-btn" onclick="selectBenefit(this, '카카오톡 친구 추가')"><span class="icon">💛</span> 카카오톡 친구 추가하고 섬냥이 소식 받기</div>
+
+    <button class="btn btn-primary" onclick="submitBenefit()" id="submitBtn" disabled>완료하기 ✅</button>
+  </div>
+</div>
+
+<!-- 완료 -->
+<div class="page" id="done">
+  <div class="intro">
+    <div class="emoji-big">😻</div>
+    <h1>감사합니다!</h1>
+    <p>섬냥이제작소 부스(F08)에서<br>혜택을 받아가세요!</p>
+    <p style="margin-top:20px;"><a href="https://litt.ly/mimoomi" target="_blank" style="color:#FF6B35; font-weight:bold;">🔗 섬냥이제작소 바로가기</a></p>
+  </div>
+</div>
+
+</div>
+
+<script>
+var answers = {};
+var selectedBenefit = '';
+
+var results = {
+  'lv12': {
+    emoji: '😺',
+    title: 'Lv.1~2 호기심/터치형',
+    quote: '"나 지금 감시 중이다냥"',
+    symptom: '옆에서 가만히 구경하기, 모니터 뒤에서 쳐다보기, 키보드 냄새 맡고 슥 가기. 움직이는 마우스나 펜을 툭툭 건드림.',
+    feeling: '"귀엽네~" 하고 웃으며 넘길 수 있는 단계. 슬슬 작업 속도가 느려지지만 아직은 사랑스러움.',
+    tag: '예방',
+    prescription: '아직은 평화롭지만 방심은 금물! 호기심이 \'지배욕\'으로 변하는 건 한순간입니다. 곧 키보드 위로 진격할 조짐이 보이네요. 더 큰 사고가 나기 전에 방어막을 준비할 때입니다.'
+  },
+  'lv3': {
+    emoji: '😼',
+    title: 'Lv.3 자리차지형',
+    quote: '"여기가 내 침대다냥"',
+    symptom: '노트북 위, 책 위에 떡하니 식빵 굽기. 엉덩이만 살짝 걸치기. 노트북 열기 때문에 고양이가 뜨끈해짐.',
+    feeling: '"비켜줘..."라고 사정하게 됨.',
+    tag: '주의',
+    prescription: '고양이가 당신의 업무 공간을 \'본인 영토\'로 선포했습니다. 이제 비키라고 하면 하악질을 할지도 몰라요. 투명한 키보드 가드로 고양이에게는 \'따뜻한 침대\'를, 집사에게는 \'타이핑의 자유\'를 선사하세요.'
+  },
+  'lv4': {
+    emoji: '🙀',
+    title: 'Lv.4 적극방해형',
+    quote: '"업무 방해는 내 전공이다냥"',
+    symptom: '타이핑 중인데 키보드 밟고 지나가기, 화면 가리기, 책상 위 물건 떨어뜨리기.',
+    feeling: '"아아악! 저장 안 했단 말이야!" 비명이 절로 나옴.',
+    tag: '경고',
+    prescription: '이미 고양이의 승리입니다. \'ㅁㄴㅇㄹ\' 같은 외계어 메시지가 상사에게 전송되기 일보 직전! 당신의 맥북 키캡이 뽑히기 전에 섬냥이제작소 키보드 가드가 긴급 투입되어야 합니다.'
+  },
+  'lv5': {
+    emoji: '😈',
+    title: 'Lv.5 집착형 보스',
+    quote: '"나냐 일이냐, 선택해라냥"',
+    symptom: '아예 몸으로 키보드를 막음, 무시하면 헤드버팅+물기+커피 쏟기 콤보.',
+    feeling: '해탈. 노트북 액정이 나가거나 잠금 처리되어 서비스 센터 방문 경력 있음.',
+    tag: '비상',
+    prescription: '이 구역의 미친 고양이는 바로 나! 더 이상의 피해는 가계 경제에 위험합니다. 고양이가 키보드 위에서 점프해도 끄떡없는 튼튼한 가드만이 당신의 직업 생명과 지갑을 지킬 수 있습니다.'
+  }
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() { showPage('q1'); }
+
+function select(q, score, el) {
+  answers['q' + q] = score;
+  var options = el.parentElement.querySelectorAll('.option');
+  options.forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  setTimeout(function() {
+    if (q < 5) {
+      showPage('q' + (q + 1));
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function showResult() {
+  var total = (answers.q1 || 0) + (answers.q2 || 0) + (answers.q3 || 0) + (answers.q4 || 0) + (answers.q5 || 0);
+  var level;
+  if (total <= 9) level = 'lv12';
+  else if (total <= 14) level = 'lv3';
+  else if (total <= 19) level = 'lv4';
+  else level = 'lv5';
+
+  var r = results[level];
+  document.getElementById('scoreBadge').textContent = '총점: ' + total + '점 / 25점';
+  document.getElementById('resultEmoji').textContent = r.emoji;
+  document.getElementById('resultTitle').textContent = r.title;
+  document.getElementById('resultQuote').textContent = r.quote;
+  document.getElementById('resultSymptom').textContent = r.symptom;
+  document.getElementById('resultFeeling').textContent = r.feeling;
+  document.getElementById('resultTag').textContent = r.tag;
+  document.getElementById('resultPrescription').textContent = r.prescription;
+
+  answers.total = total;
+  answers.level = r.title;
+  showPage('result');
+}
+
+function showBenefit() { showPage('benefit'); }
+
+function selectBenefit(el, value) {
+  selectedBenefit = value;
+  document.querySelectorAll('.benefit-btn').forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+  document.getElementById('submitBtn').disabled = false;
+}
+
+function submitBenefit() {
+  answers.benefit = selectedBenefit;
+  showPage('done');
+}
+</script>
+</body>
+</html>
